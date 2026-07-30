@@ -1,0 +1,168 @@
+{
+  "captured_at": "2026-07-30T01:46:39.615225Z",
+  "generator": "scripts/snapshot.py",
+  "notes": [
+    "12 candle series synthesized (no BIRDEYE_API_KEY - Birdeye is the only OHLCV source)",
+    "wallet data synthesized (no HELIUS_API_KEY - Helius is the only wallet source)"
+  ],
+  "wallets": {
+    "86xCnPeV69n6t3DnyGvkKobf9FdN2H9oiVDdaMpo2MMY": [
+      {
+        "mint": "B7soueuN3RoeZsBiAaSbXM2s3CGcUkaq5qhctczvpump",
+        "symbol": "BULLIEVE",
+        "name": "Make Bulls Great Again",
+        "decimals": 6,
+        "logo_uri": "https://cdn.dexscreener.com/cms/images/iPiFxOObWWbA71vg?width=800&height=800&quality=95&format=auto",
+        "amount_raw": "5599998658302580",
+        "amount": "5599998658.30258",
+        "price_usd": "0.00000156",
+        "value_usd": "8736.00"
+      },
+      {
+        "mint": "3cac4vjXdvAyyTrDqRgnsiUufz3kmMs1KF9xCBPopump",
+        "symbol": "Fraudci",
+        "name": "Anthony Fraudci",
+        "decimals": 6,
+        "logo_uri": "https://cdn.dexscreener.com/cms/images/b5DrE3nPXkd12b30?width=800&height=800&quality=95&format=auto",
+        "amount_raw": "1140297858531958",
+        "amount": "1140297858.531958",
+        "price_usd": "0.00000662",
+        "value_usd": "7548.77"
+      },
+      {
+        "mint": "2j3z9Kr4PQuTZowLdWD2UCBFuArNgV3aRtsYkFDFpump",
+        "symbol": "SMUGPUG",
+        "name": "Smug Pug",
+        "decimals": 6,
+        "logo_uri": "https://cdn.dexscreener.com/cms/images/paMT2HBi6MOMfiFt?width=800&height=800&quality=95&format=auto",
+        "amount_raw": "115712676614430",
+        "amount": "115712676.61443",
+        "price_usd": "0.00006142",
+        "value_usd": "7107.07"
+      },
+      {
+        "mint": "So11111111111111111111111111111111111111112",
+        "symbol": "SOL",
+        "name": "Solana",
+        "decimals": 9,
+        "logo_uri": null,
+        "amount_raw": "36683192565",
+        "amount": "36.683192565",
+        "price_usd": "172.40",
+        "value_usd": "6324.18"
+      },
+      {
+        "mint": "EJqsDjKYHXEBUX2yqkUr32kvrGEdrQkjC2RKbCAmpump",
+        "symbol": "PEPFRAUDCI",
+        "name": "Pepe Fraudci",
+        "decimals": 6,
+        "logo_uri": "https://cdn.dexscreener.com/cms/images/fXviUvEhUMX0vL0Z?width=800&height=800&quality=95&format=auto",
+        "amount_raw": "40190217266435",
+        "amount": "40190217.266435",
+        "price_usd": "0.00008557",
+        "value_usd": "3439.08"
+      },
+      {
+        "mint": "GEPfztBZqdh8nZHaPsRxd4UzzwAc8wJRQvC9Rkuxpump",
+        "symbol": "BABYJIMOTHY",
+        "name": "Baby Jimothy",
+        "decimals": 6,
+        "logo_uri": "https://cdn.dexscreener.com/cms/images/9pUYwDx5uj7nhk4b?width=800&height=800&quality=95&format=auto",
+        "amount_raw": "18364214124247",
+        "amount": "18364214.124247",
+        "price_usd": "0.00014800",
+        "value_usd": "2717.90"
+      },
+      {
+        "mint": "Es9vMFrzaCERmJfrF4H2FYD4KCoNkY11McCe8BenwNYB",
+        "symbol": "USDT",
+        "name": "USDT",
+        "decimals": 6,
+        "logo_uri": "https://cdn.dexscreener.com/cms/images/ad986e3ebe668b0c5ed2ecec0f6bcdc2f4cda3ad8a424a252d33f730c75364a7?width=800&height=800&quality=95&format=auto",
+        "amount_raw": "2154790042",
+        "amount": "2154.790042",
+        "price_usd": "0.99950000",
+        "value_usd": "2153.71"
+      },
+      {
+        "mint": "JUPyiwrYJFskUPiHa7hkeR8VUtAeFoSYbKedZNsDvCN",
+        "symbol": "JUP",
+        "name": "Jupiter",
+        "decimals": 6,
+        "logo_uri": "https://cdn.dexscreener.com/cms/images/4afaadf0f388adf44bd3a33cedfc601938f74ab7ede6d78e4063777bb0f64780?width=800&height=800&quality=95&format=auto",
+        "amount_raw": "9410300887",
+        "amount": "9410.300887",
+        "price_usd": "0.19850000",
+        "value_usd": "1867.94"
+      }
+    ],
+    "GThUX1Atko4tqhN2NaiTazWSeFWMuiUvfFnyJyUghFMJ": [
+      {
+        "mint": "5pW67iePFkjmBU5iVivErUEw2pM1kX8PY3pYiUu5xEMB",
+        "symbol": "HOR",
+        "name": "HORSE",
+        "decimals": 6,
+        "logo_uri": "https://cdn.dexscreener.com/cms/images/ZGUbyAGRPG4whBAk?width=800&height=800&quality=95&format=auto",
+        "amount_raw": "253826988883152",
+        "amount": "253826988.883152",
+        "price_usd": "0.00003463",
+        "value_usd": "8790.03"
+      },
+      {
+        "mint": "GEPfztBZqdh8nZHaPsRxd4UzzwAc8wJRQvC9Rkuxpump",
+        "symbol": "BABYJIMOTHY",
+        "name": "Baby Jimothy",
+        "decimals": 6,
+        "logo_uri": "https://cdn.dexscreener.com/cms/images/9pUYwDx5uj7nhk4b?width=800&height=800&quality=95&format=auto",
+        "amount_raw": "56223624053250",
+        "amount": "56223624.05325",
+        "price_usd": "0.00014800",
+        "value_usd": "8321.10"
+      },
+      {
+        "mint": "B7soueuN3RoeZsBiAaSbXM2s3CGcUkaq5qhctczvpump",
+        "symbol": "BULLIEVE",
+        "name": "Make Bulls Great Again",
+        "decimals": 6,
+        "logo_uri": "https://cdn.dexscreener.com/cms/images/iPiFxOObWWbA71vg?width=800&height=800&quality=95&format=auto",
+        "amount_raw": "4405087664588517",
+        "amount": "4405087664.588517",
+        "price_usd": "0.00000156",
+        "value_usd": "6871.94"
+      },
+      {
+        "mint": "So11111111111111111111111111111111111111112",
+        "symbol": "SOL",
+        "name": "Solana",
+        "decimals": 9,
+        "logo_uri": null,
+        "amount_raw": "25970245597",
+        "amount": "25.970245597",
+        "price_usd": "172.40",
+        "value_usd": "4477.27"
+      },
+      {
+        "mint": "7QLS8BBG5iMTnwfHusFjoSoBp7eHKyBnVvXUpJHmpump",
+        "symbol": "KATE",
+        "name": " KATECAT",
+        "decimals": 6,
+        "logo_uri": "https://cdn.dexscreener.com/cms/images/JHnoi2VZxiRTPHoI?width=800&height=800&quality=95&format=auto",
+        "amount_raw": "216070661574823",
+        "amount": "216070661.574823",
+        "price_usd": "0.00002002",
+        "value_usd": "4325.73"
+      },
+      {
+        "mint": "DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263",
+        "symbol": "Bonk",
+        "name": "Bonk",
+        "decimals": 6,
+        "logo_uri": "https://cdn.dexscreener.com/cms/images/ba03c0370670d176dc33bbd212eb023337a460ad7edfa053ca96ae22f31c3dcf?width=800&height=800&quality=95&format=auto",
+        "amount_raw": "642059139326617",
+        "amount": "642059139.326617",
+        "price_usd": "0.00000295",
+        "value_usd": "1894.07"
+      }
+    ]
+  }
+}

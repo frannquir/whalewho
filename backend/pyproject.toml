@@ -1,0 +1,92 @@
+[project]
+name = "solana-analytics-api"
+version = "0.1.0"
+description = "Solana analytics backend — multi-provider market data with graceful degradation."
+requires-python = ">=3.12"
+dependencies = [
+    "fastapi>=0.115",
+    "uvicorn[standard]>=0.32",
+    "pydantic>=2.9",
+    "pydantic-settings>=2.6",
+    "sqlalchemy[asyncio]>=2.0.36",
+    "asyncpg>=0.30",
+    "alembic>=1.14",
+    "httpx>=0.27",
+    "structlog>=24.4",
+    "cachetools>=5.5",
+    "apscheduler>=3.11",
+    "base58>=2.1",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.3",
+    "pytest-asyncio>=0.24",
+    "respx>=0.21",
+    "ruff>=0.8",
+    # Round-trip properties in tests/unit/test_amounts.py are stated as laws over
+    # arbitrary integers, not as a handful of examples.
+    "hypothesis>=6.112",
+    "mypy>=1.13",
+]
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+include = ["app*"]
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+# Session-scoped loop would leak provider state (breakers, buckets, TTL caches)
+# from one test into the next; these tests assert on exactly that state.
+asyncio_default_fixture_loop_scope = "function"
+testpaths = ["tests"]
+addopts = "--strict-markers --strict-config"
+markers = [
+    "db: test requires a real Postgres via TEST_DATABASE_URL",
+]
+filterwarnings = ["ignore::DeprecationWarning"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B"]
+
+[tool.mypy]
+python_version = "3.12"
+files = ["app", "tests", "alembic"]
+# The settings that actually catch things, without the ones that would turn every
+# SQLAlchemy and pytest decorator into a false positive.
+strict_equality = true
+warn_redundant_casts = true
+warn_unused_ignores = true
+warn_unreachable = true
+warn_no_return = true
+warn_return_any = true
+no_implicit_reexport = true
+check_untyped_defs = true
+disallow_incomplete_defs = true
+disallow_untyped_decorators = false
+# Off deliberately: this codebase annotates its own signatures, but turning this
+# on would also demand annotations on every test-local closure and fixture, which
+# is noise rather than safety.
+disallow_untyped_defs = false
+extra_checks = true
+pretty = true
+
+[[tool.mypy.overrides]]
+# Neither ships type information; both are used only through narrow surfaces.
+module = ["apscheduler.*", "cachetools.*"]
+ignore_missing_imports = true
+
+[[tool.mypy.overrides]]
+# Tests deliberately feed adapters malformed payloads and partial objects to
+# prove they reject them. Type-checking those calls as if they were correct
+# usage would flag exactly the cases the tests exist to cover.
+module = ["tests.*"]
+disallow_incomplete_defs = false
+warn_return_any = false
