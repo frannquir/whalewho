@@ -258,7 +258,10 @@ def backoff_delay(attempt: int, *, jitter: Callable[[], float] = random.random) 
     several coroutines fail on the same upstream blip, an undithered schedule
     would retry them in lockstep and reproduce the spike.
     """
-    ceiling = min(BACKOFF_BASE_SECONDS * (2**attempt), BACKOFF_MAX_SECONDS)
+    # 2.0**attempt rather than 2**attempt: int.__pow__ is typed to return Any,
+    # because a negative exponent yields a float. The float base makes the
+    # result a float for every attempt, which is what the caller expects.
+    ceiling = min(BACKOFF_BASE_SECONDS * 2.0**attempt, BACKOFF_MAX_SECONDS)
     return ceiling * jitter()
 
 

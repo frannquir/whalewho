@@ -22,7 +22,17 @@ from app.services.wallets import WalletService
 
 
 def get_registry(request: Request) -> ProviderRegistry:
-    return request.app.state.registry
+    # `app.state` is untyped by construction, so this is where the registry
+    # re-enters the typed world. The check is not ceremony: reaching a route
+    # without it means the lifespan never ran, and saying so beats an
+    # AttributeError raised somewhere deeper in a service.
+    registry = request.app.state.registry
+    if not isinstance(registry, ProviderRegistry):
+        raise RuntimeError(
+            "provider registry missing from application state; "
+            "the application lifespan did not run"
+        )
+    return registry
 
 
 SettingsDep = Annotated[Settings, Depends(get_settings)]

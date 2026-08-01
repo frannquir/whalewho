@@ -67,7 +67,9 @@ class FixtureStore:
 
     def __init__(self, directory: Path | None = None) -> None:
         self.directory = directory or FIXTURES_DIR
-        self._raw: dict[str, Any] = {}
+        # Values are whole fixture documents, each already checked to be a JSON
+        # object by `_read` before it caches them.
+        self._raw: dict[str, dict[str, Any]] = {}
 
     # ── Loading ─────────────────────────────────────────────────────────────
     def _read(self, filename: str) -> dict[str, Any]:

@@ -87,7 +87,12 @@ async def get_token(mint: MintPath, service: TokenServiceDep) -> Envelope[TokenO
             status_code=status.HTTP_404_NOT_FOUND,
             detail=f"No provider has a record of mint {mint}.",
         )
-    return result.to_envelope()
+    # Rebuilt from the narrowed payload rather than `result.to_envelope()`: the
+    # service's result is `TokenOverview | None`, and that Optional must not
+    # reach the response model. `data` is never null on a 200 for this route —
+    # unresolvable mints leave via the 404 above — and the declared
+    # `Envelope[TokenOverview]` is what the frontend generates its types from.
+    return Envelope.of(result.data, result.meta)
 
 
 @router.get(

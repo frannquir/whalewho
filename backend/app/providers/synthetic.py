@@ -34,7 +34,7 @@ from app.domain.amounts import (
     ui_to_raw,
 )
 from app.schemas.tokens import Candle, Interval, TokenOverview, TokenSummary
-from app.schemas.wallets import Holding, Trade
+from app.schemas.wallets import Holding, Side, Trade
 
 _B58 = "123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz"
 SOL_DECIMALS = 9
@@ -212,7 +212,7 @@ def synth_trades(
         token = rng.choice(tradeable)
         decimals = token.decimals if token.decimals is not None else 6
         price = token.price_usd or Decimal("1")
-        side = "buy" if rng.random() < 0.58 else "sell"
+        side: Side = "buy" if rng.random() < 0.58 else "sell"
 
         notional = Decimal(str(rng.uniform(40.0, 2_500.0)))
         amount_raw = ui_to_raw(notional / price, decimals)

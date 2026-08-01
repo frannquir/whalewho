@@ -35,7 +35,7 @@ from app.repositories.tokens import TokenRepository
 from app.repositories.trades import TradeRepository
 from app.schemas.common import PageInfo
 from app.schemas.tokens import Candle, Interval, TokenOverview, TokenSummary
-from app.schemas.wallets import TradePage
+from app.schemas.wallets import Trade, TradePage
 from app.services.base import ServiceResult, utcnow
 
 logger = get_logger(__name__)
@@ -87,11 +87,11 @@ class TokenService:
                 default=None,
             )
             if tokens:
-                summaries = [self._tokens.to_summary(token) for token in tokens]
-                for rank, summary in enumerate(summaries, start=1):
+                cached_summaries = [self._tokens.to_summary(token) for token in tokens]
+                for rank, summary in enumerate(cached_summaries, start=1):
                     summary.rank = rank
                 return ServiceResult(
-                    data=summaries,
+                    data=cached_summaries,
                     meta=self._registry.cached_meta(
                         CAP_TRENDING, f"limit:{limit}", cached.fetched_at
                     ),
@@ -119,7 +119,7 @@ class TokenService:
         if not summaries:
             return
         await self._tokens.upsert_many(summaries, fetched_at=fetched_at)
-        await self._session.commit()
+        await self._tokens.commit()
 
     # ── Overview ────────────────────────────────────────────────────────────
     async def get_overview(self, mint: str) -> ServiceResult[TokenOverview | None]:
@@ -168,13 +168,13 @@ class TokenService:
         now = utcnow()
         cache_key = f"{mint}:{interval.value}:{limit}"
 
-        token_id = await guarded(
+        token_ids: dict[str, int] | None = await guarded(
             self._session,
             "candles.token_lookup",
             lambda: self._tokens.ids_for_mints([mint]),
             default={},
         )
-        resolved_id = (token_id or {}).get(mint)
+        resolved_id = (token_ids or {}).get(mint)
 
         if resolved_id is not None:
             latest = await guarded(
@@ -221,7 +221,7 @@ class TokenService:
         if token_id is None:
             return
         await self._candles.upsert_many(token_id, interval, candles)
-        await self._session.commit()
+        await self._candles.commit()
 
     # ── Recent trades for a token ───────────────────────────────────────────
     async def get_token_trades(
@@ -236,7 +236,7 @@ class TokenService:
         """
         after = decode_cursor(cursor) if cursor else None
 
-        ids = await guarded(
+        ids: dict[str, int] | None = await guarded(
             self._session,
             "token_trades.lookup",
             lambda: self._tokens.ids_for_mints([mint]),
@@ -250,7 +250,7 @@ class TokenService:
                 meta=self._registry.cached_meta(CAP_TOKEN_OVERVIEW, mint, utcnow()),
             )
 
-        result = await guarded(
+        result: tuple[list[Trade], bool] | None = await guarded(
             self._session,
             "token_trades.page",
             lambda: self._trades.page_for_token(token_id, limit=limit, after=after),

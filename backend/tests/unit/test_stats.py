@@ -15,14 +15,14 @@ from decimal import Decimal
 import pytest
 
 from app.domain.stats import TradeFact, build_activity_buckets, derive_wallet_stats
-from app.domain.swaps import BUY, SELL
+from app.domain.swaps import BUY, SELL, Side
 
 NOW = datetime(2026, 7, 15, 12, 30, 45, tzinfo=UTC)
 
 
 def trade(
     mint: str,
-    side: str,
+    side: Side,
     *,
     when: datetime = NOW,
     usd: str | None = None,

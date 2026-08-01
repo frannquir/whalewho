@@ -121,7 +121,12 @@ def map_candle(item: dict[str, Any], interval: Interval) -> Candle | None:
     close = quantize_price(item.get("c"))
     unix_time = item.get("unixTime")
 
-    if None in (open_price, high, low, close) or not isinstance(unix_time, int | float):
+    # Checked one at a time rather than with `None in (...)`: the tuple form
+    # tests the same values but leaves each of them Optional afterwards, so the
+    # Candle below would be built from four possibly-None prices.
+    if open_price is None or high is None or low is None or close is None:
+        return None
+    if not isinstance(unix_time, int | float):
         return None
 
     from datetime import UTC, datetime

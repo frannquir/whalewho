@@ -3,13 +3,22 @@
 from __future__ import annotations
 
 from datetime import date, datetime
-from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field
 
+from app.domain.swaps import Side
 from app.schemas.common import Amount, OptAmount, PageInfo, SolanaAddress
 
-Side = Literal["buy", "sell"]
+__all__ = [
+    "DailyActivityBucket",
+    "Holding",
+    "MostTradedToken",
+    "Side",
+    "Trade",
+    "TradePage",
+    "WalletStats",
+    "WalletSummary",
+]
 
 
 class Holding(BaseModel):

@@ -98,8 +98,11 @@ def _first_website(pair: dict[str, Any]) -> str | None:
     if not isinstance(websites, list):
         return None
     for entry in websites:
-        if isinstance(entry, dict) and isinstance(entry.get("url"), str):
-            return entry["url"]
+        if not isinstance(entry, dict):
+            continue
+        url = entry.get("url")
+        if isinstance(url, str):
+            return url
     return None
 
 

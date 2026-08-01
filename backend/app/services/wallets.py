@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from datetime import timedelta
+from datetime import datetime, timedelta
 from decimal import Decimal
 
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -94,7 +94,7 @@ class WalletService:
         return ServiceResult(data=holdings, meta=resolution.to_meta())
 
     async def _persist_holdings(
-        self, address: str, holdings: list[Holding], fetched_at
+        self, address: str, holdings: list[Holding], fetched_at: datetime
     ) -> None:
         sol_balance_raw, total_value = _portfolio_totals(holdings)
 
@@ -119,7 +119,7 @@ class WalletService:
             if h.mint in ids
         ]
         await self._wallets.replace_holdings(wallet_id, rows)
-        await self._session.commit()
+        await self._wallets.commit()
 
     # ── Summary ─────────────────────────────────────────────────────────────
     async def get_summary(self, address: str) -> ServiceResult[WalletSummary]:
@@ -169,10 +169,10 @@ class WalletService:
         if wallet is not None and is_fresh(
             wallet.trades_fetched_at, self._settings.trades_ttl_seconds, now=now
         ):
-            page = await self._page_from_db(wallet.id, limit, after)
-            if page is not None and (page.items or after is not None):
+            cached_page = await self._page_from_db(wallet.id, limit, after)
+            if cached_page is not None and (cached_page.items or after is not None):
                 return ServiceResult(
-                    data=page,
+                    data=cached_page,
                     meta=self._registry.cached_meta(
                         CAP_WALLET_TRADES, address, wallet.trades_fetched_at or now
                     ),
@@ -194,7 +194,9 @@ class WalletService:
         )
         return ServiceResult(data=page, meta=resolution.to_meta())
 
-    async def _page_from_db(self, wallet_id: int, limit: int, after) -> TradePage | None:
+    async def _page_from_db(
+        self, wallet_id: int, limit: int, after: tuple[datetime, str] | None
+    ) -> TradePage | None:
         from app.domain.cursor import encode_cursor
         from app.schemas.common import PageInfo
 
@@ -218,7 +220,9 @@ class WalletService:
             page_info=PageInfo(next_cursor=next_cursor, has_more=has_more, limit=limit),
         )
 
-    async def _persist_trades(self, address: str, page: TradePage, fetched_at) -> None:
+    async def _persist_trades(
+        self, address: str, page: TradePage, fetched_at: datetime
+    ) -> None:
         if not page.items:
             return
 
@@ -241,7 +245,7 @@ class WalletService:
             if trade.mint in ids
         ]
         await self._trades.upsert_many(wallet_id, rows)
-        await self._session.commit()
+        await self._trades.commit()
 
     # ── Stats ───────────────────────────────────────────────────────────────
     async def get_stats(
@@ -263,12 +267,13 @@ class WalletService:
             lambda: self._wallets.get_by_address(address),
             default=None,
         )
-        needs_refresh = wallet is None or not is_fresh(
-            wallet.trades_fetched_at, self._settings.trades_ttl_seconds, now=now
-        )
-
         meta: Meta
-        if needs_refresh:
+        # Written as one condition rather than via a `needs_refresh` flag so the
+        # `else` branch below genuinely knows `wallet` is not None, instead of
+        # that only being true by inspection.
+        if wallet is None or not is_fresh(
+            wallet.trades_fetched_at, self._settings.trades_ttl_seconds, now=now
+        ):
             # Pull one generous page so a cold wallet still produces real stats.
             trades_result = await self.get_trades(address, limit=100, cursor=None)
             meta = trades_result.meta

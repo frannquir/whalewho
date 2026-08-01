@@ -16,18 +16,15 @@ from typing import Any
 
 from sqlalchemy import Select, func, select, tuple_
 from sqlalchemy.dialects.postgresql import insert
-from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.db.models import Token, Trade
 from app.domain.amounts import lamports_to_sol, raw_to_ui
 from app.domain.stats import TradeFact
+from app.repositories.base import Repository
 from app.schemas.wallets import Trade as TradeSchema
 
 
-class TradeRepository:
-    def __init__(self, session: AsyncSession) -> None:
-        self._session = session
-
+class TradeRepository(Repository):
     # ── Reads ───────────────────────────────────────────────────────────────
     def _base_query(self) -> Select[Any]:
         return select(
@@ -93,13 +90,15 @@ class TradeRepository:
         query = self._base_query().where(predicate)
 
         if after is not None:
-            query = query.where(
-                tuple_(Trade.block_time, Trade.signature) < tuple_(after[0], after[1])
-            )
+            # The right-hand side is a plain tuple rather than a second `tuple_()`:
+            # SQLAlchemy coerces each element against the corresponding column's
+            # type, which is what binds `block_time` as TIMESTAMPTZ. `tuple_()`
+            # there takes column expressions, not values.
+            query = query.where(tuple_(Trade.block_time, Trade.signature) < after)
 
         query = query.order_by(Trade.block_time.desc(), Trade.signature.desc()).limit(limit + 1)
 
-        result = await self._session.execute(query)
+        result = await self.session.execute(query)
         rows = result.all()
         has_more = len(rows) > limit
         return [self._to_schema(row) for row in rows[:limit]], has_more
@@ -121,7 +120,7 @@ class TradeRepository:
             query = query.where(Trade.block_time >= since)
 
         query = query.order_by(Trade.block_time.desc()).limit(limit)
-        result = await self._session.execute(query)
+        result = await self.session.execute(query)
 
         return [
             TradeFact(
@@ -135,11 +134,11 @@ class TradeRepository:
         ]
 
     async def count(self) -> int:
-        result = await self._session.execute(select(func.count()).select_from(Trade))
+        result = await self.session.execute(select(func.count()).select_from(Trade))
         return int(result.scalar_one() or 0)
 
     async def count_for_wallet(self, wallet_id: int) -> int:
-        result = await self._session.execute(
+        result = await self.session.execute(
             select(func.count()).select_from(Trade).where(Trade.wallet_id == wallet_id)
         )
         return int(result.scalar_one() or 0)
@@ -176,5 +175,5 @@ class TradeRepository:
                 "block_time": statement.excluded.block_time,
             },
         )
-        await self._session.execute(statement)
+        await self.session.execute(statement)
         return len(deduped)

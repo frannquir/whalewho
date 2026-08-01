@@ -21,8 +21,10 @@ def new_request_id() -> str:
 
 
 def _inject_request_id(
-    _logger: object, _name: str, event_dict: dict[str, object]
-) -> dict[str, object]:
+    _logger: structlog.types.WrappedLogger,
+    _name: str,
+    event_dict: structlog.types.EventDict,
+) -> structlog.types.EventDict:
     request_id = request_id_ctx.get()
     if request_id is not None:
         event_dict.setdefault("request_id", request_id)
@@ -64,4 +66,7 @@ def configure_logging(*, level: str = "INFO", json_output: bool = False) -> None
 
 
 def get_logger(name: str) -> structlog.stdlib.BoundLogger:
-    return structlog.get_logger(name)
+    # `structlog.stdlib.get_logger` is the typed alias of `structlog.get_logger`
+    # — same lazy proxy at runtime, but declared to return a BoundLogger instead
+    # of Any, so a misspelled call on a logger is caught here rather than lost.
+    return structlog.stdlib.get_logger(name)

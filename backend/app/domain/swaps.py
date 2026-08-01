@@ -15,10 +15,15 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 from datetime import datetime
 from decimal import ROUND_DOWN, Decimal
+from typing import Literal
 
 from app.domain.amounts import is_sol_mint
 
-Side = str  # "buy" | "sell" — matches the CHECK constraint on trades.side
+# The two legal values, spelled as a Literal rather than `str`, so that a side
+# built here cannot reach `schemas.wallets.Trade` (or the `side IN ('buy','sell')`
+# CHECK constraint) as some third string. This is the single definition; the
+# wallet schema re-exports it.
+Side = Literal["buy", "sell"]
 
 BUY: Side = "buy"
 SELL: Side = "sell"

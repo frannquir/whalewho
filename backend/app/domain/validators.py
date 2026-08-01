@@ -75,8 +75,15 @@ def validate_solana_address(value: str) -> str:
     return value
 
 
-def is_valid_signature(value: str) -> bool:
-    """Loose check for a transaction signature (used when decoding cursors)."""
+def is_valid_signature(value: object) -> bool:
+    """Loose check for a transaction signature (used when decoding cursors).
+
+    Takes ``object`` rather than ``str`` because the only caller feeds it a
+    component of a client-supplied cursor. Declaring ``str`` would make the
+    isinstance check below dead code by definition — which is precisely the
+    check that keeps a non-string from reaching ``len()`` as a ``TypeError``
+    instead of a clean 422.
+    """
     if not isinstance(value, str):
         return False
     if not (MIN_SIGNATURE_LEN <= len(value) <= MAX_SIGNATURE_LEN):

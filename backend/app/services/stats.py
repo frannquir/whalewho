@@ -68,9 +68,17 @@ class StatsService:
             if change is not None:
                 changes.append(change)
 
-        priced = [token for token in sample if token.price_change_24h is not None]
-        top_gainer = max(priced, key=lambda t: t.price_change_24h) if priced else None
-        top_loser = min(priced, key=lambda t: t.price_change_24h) if priced else None
+        # Pair each token with its change so the sort key is a plain Decimal.
+        # Filtering `price_change_24h is not None` inside the comprehension does
+        # not carry that knowledge into the `key=` lambda, and an unpriced token
+        # reaching `max()` would be a TypeError at request time.
+        priced = [
+            (token, change)
+            for token in sample
+            if (change := token.price_change_24h) is not None
+        ]
+        top_gainer = max(priced, key=lambda pair: pair[1])[0] if priced else None
+        top_loser = min(priced, key=lambda pair: pair[1])[0] if priced else None
 
         average_change = (
             (sum(changes) / Decimal(len(changes))).quantize(Decimal("0.0001"))

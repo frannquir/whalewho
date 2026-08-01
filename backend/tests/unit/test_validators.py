@@ -108,4 +108,4 @@ def test_is_valid_signature_accepts_a_real_signature() -> None:
     ],
 )
 def test_is_valid_signature_rejects_the_rest(signature: str | None) -> None:
-    assert is_valid_signature(signature) is False  # type: ignore[arg-type]
+    assert is_valid_signature(signature) is False

@@ -11,16 +11,13 @@ from datetime import datetime
 
 from sqlalchemy import func, select
 from sqlalchemy.dialects.postgresql import insert
-from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.db.models import Candle as CandleRow
+from app.repositories.base import Repository
 from app.schemas.tokens import Candle, Interval
 
 
-class CandleRepository:
-    def __init__(self, session: AsyncSession) -> None:
-        self._session = session
-
+class CandleRepository(Repository):
     async def list_recent(
         self, token_id: int, interval: Interval, limit: int
     ) -> list[Candle]:
@@ -29,7 +26,7 @@ class CandleRepository:
         Selected DESC so the index can stop early, then reversed in Python — much
         cheaper than an ASC scan over the whole series.
         """
-        result = await self._session.execute(
+        result = await self.session.execute(
             select(CandleRow)
             .where(CandleRow.token_id == token_id, CandleRow.interval == interval.value)
             .order_by(CandleRow.ts.desc())
@@ -51,7 +48,7 @@ class CandleRepository:
         ]
 
     async def latest_ts(self, token_id: int, interval: Interval) -> datetime | None:
-        result = await self._session.execute(
+        result = await self.session.execute(
             select(func.max(CandleRow.ts)).where(
                 CandleRow.token_id == token_id, CandleRow.interval == interval.value
             )
@@ -88,9 +85,9 @@ class CandleRepository:
                 "volume_usd": statement.excluded.volume_usd,
             },
         )
-        await self._session.execute(statement)
+        await self.session.execute(statement)
         return len(deduped)
 
     async def count(self) -> int:
-        result = await self._session.execute(select(func.count()).select_from(CandleRow))
+        result = await self.session.execute(select(func.count()).select_from(CandleRow))
         return int(result.scalar_one() or 0)

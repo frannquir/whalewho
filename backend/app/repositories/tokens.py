@@ -19,9 +19,9 @@ from typing import Any
 
 from sqlalchemy import func, select
 from sqlalchemy.dialects.postgresql import insert
-from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.db.models import Token
+from app.repositories.base import Repository
 from app.schemas.tokens import TokenOverview, TokenSummary
 
 # Fields that should survive a provider that does not report them.
@@ -52,25 +52,22 @@ def _row_from_summary(summary: TokenSummary, fetched_at: datetime) -> dict[str, 
     }
 
 
-class TokenRepository:
-    def __init__(self, session: AsyncSession) -> None:
-        self._session = session
-
+class TokenRepository(Repository):
     # ── Reads ───────────────────────────────────────────────────────────────
     async def get_by_mint(self, mint: str) -> Token | None:
-        result = await self._session.execute(select(Token).where(Token.mint == mint))
+        result = await self.session.execute(select(Token).where(Token.mint == mint))
         return result.scalar_one_or_none()
 
     async def get_by_mints(self, mints: list[str]) -> dict[str, Token]:
         if not mints:
             return {}
-        result = await self._session.execute(select(Token).where(Token.mint.in_(mints)))
+        result = await self.session.execute(select(Token).where(Token.mint.in_(mints)))
         return {token.mint: token for token in result.scalars()}
 
     async def ids_for_mints(self, mints: list[str]) -> dict[str, int]:
         if not mints:
             return {}
-        result = await self._session.execute(
+        result = await self.session.execute(
             select(Token.mint, Token.id).where(Token.mint.in_(mints))
         )
         return {mint: token_id for mint, token_id in result.all()}
@@ -108,19 +105,19 @@ class TokenRepository:
         for summary in summaries:
             deduped[summary.mint] = _row_from_summary(summary, stamp)
 
-        statement = insert(Token).values(list(deduped.values()))
-        statement = statement.on_conflict_do_update(
+        insertion = insert(Token).values(list(deduped.values()))
+        upsert = insertion.on_conflict_do_update(
             index_elements=[Token.mint],
             set_={
                 name: func.coalesce(
-                    statement.excluded[name], getattr(Token, name)
+                    insertion.excluded[name], getattr(Token, name)
                 )
                 for name in _PRESERVE_IF_NULL
             }
-            | {"fetched_at": statement.excluded.fetched_at},
+            | {"fetched_at": insertion.excluded.fetched_at},
         ).returning(Token.mint, Token.id)
 
-        result = await self._session.execute(statement)
+        result = await self.session.execute(upsert)
         return {mint: token_id for mint, token_id in result.all()}
 
     async def ensure_mints(self, mints: list[str]) -> dict[str, int]:
@@ -139,7 +136,7 @@ class TokenRepository:
             .values([{"mint": mint} for mint in unique])
             .on_conflict_do_nothing(index_elements=[Token.mint])
         )
-        await self._session.execute(statement)
+        await self.session.execute(statement)
         # DO NOTHING returns no row for existing mints, so re-read to get every id.
         return await self.ids_for_mints(unique)
 
@@ -168,26 +165,26 @@ class TokenRepository:
         if not deduped:
             return {}
 
-        statement = insert(Token).values(list(deduped.values()))
-        statement = statement.on_conflict_do_update(
+        insertion = insert(Token).values(list(deduped.values()))
+        upsert = insertion.on_conflict_do_update(
             index_elements=[Token.mint],
             set_={
-                name: func.coalesce(statement.excluded[name], getattr(Token, name))
+                name: func.coalesce(insertion.excluded[name], getattr(Token, name))
                 for name in ("decimals", "symbol", "name", "logo_uri")
             },
         ).returning(Token.mint, Token.id)
 
-        result = await self._session.execute(statement)
+        result = await self.session.execute(upsert)
         return {mint: token_id for mint, token_id in result.all()}
 
     # ── Aggregates for /stats/overview ──────────────────────────────────────
     async def count(self) -> int:
-        result = await self._session.execute(select(func.count()).select_from(Token))
+        result = await self.session.execute(select(func.count()).select_from(Token))
         return int(result.scalar_one() or 0)
 
     async def market_totals(self) -> tuple[Decimal, Decimal, int]:
         """``(sum(market_cap), sum(volume_24h), tokens_with_a_price)``."""
-        result = await self._session.execute(
+        result = await self.session.execute(
             select(
                 func.coalesce(func.sum(Token.market_cap_usd), 0),
                 func.coalesce(func.sum(Token.volume_24h_usd), 0),
@@ -198,7 +195,7 @@ class TokenRepository:
         return Decimal(market_cap), Decimal(volume), int(priced or 0)
 
     async def most_recent_fetch(self) -> datetime | None:
-        result = await self._session.execute(select(func.max(Token.fetched_at)))
+        result = await self.session.execute(select(func.max(Token.fetched_at)))
         return result.scalar_one_or_none()
 
     @staticmethod

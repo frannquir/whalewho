@@ -8,20 +8,17 @@ from typing import Any
 
 from sqlalchemy import delete, func, select
 from sqlalchemy.dialects.postgresql import insert
-from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.db.models import Token, Wallet, WalletHolding
 from app.domain.amounts import raw_to_ui
+from app.repositories.base import Repository
 from app.schemas.wallets import Holding
 
 
-class WalletRepository:
-    def __init__(self, session: AsyncSession) -> None:
-        self._session = session
-
+class WalletRepository(Repository):
     # ── Reads ───────────────────────────────────────────────────────────────
     async def get_by_address(self, address: str) -> Wallet | None:
-        result = await self._session.execute(select(Wallet).where(Wallet.address == address))
+        result = await self.session.execute(select(Wallet).where(Wallet.address == address))
         return result.scalar_one_or_none()
 
     async def list_holdings(self, wallet_id: int) -> list[Holding]:
@@ -31,7 +28,7 @@ class WalletRepository:
         the scaled value is never stored, so there is no chance of the two
         drifting apart.
         """
-        result = await self._session.execute(
+        result = await self.session.execute(
             select(
                 Token.mint,
                 Token.symbol,
@@ -67,7 +64,7 @@ class WalletRepository:
         return holdings
 
     async def count(self) -> int:
-        result = await self._session.execute(select(func.count()).select_from(Wallet))
+        result = await self.session.execute(select(func.count()).select_from(Wallet))
         return int(result.scalar_one() or 0)
 
     # ── Writes ──────────────────────────────────────────────────────────────
@@ -105,13 +102,13 @@ class WalletRepository:
         else:
             statement = statement.on_conflict_do_nothing(index_elements=[Wallet.address])
 
-        result = await self._session.execute(statement.returning(Wallet.id))
+        result = await self.session.execute(statement.returning(Wallet.id))
         wallet_id = result.scalar_one_or_none()
         if wallet_id is not None:
             return int(wallet_id)
 
         # DO NOTHING matched an existing row and returned nothing; read the id.
-        existing = await self._session.execute(
+        existing = await self.session.execute(
             select(Wallet.id).where(Wallet.address == address)
         )
         return int(existing.scalar_one())
@@ -144,15 +141,15 @@ class WalletRepository:
                     "value_usd": statement.excluded.value_usd,
                 },
             )
-            await self._session.execute(statement)
+            await self.session.execute(statement)
 
         stale = delete(WalletHolding).where(WalletHolding.wallet_id == wallet_id)
         if token_ids:
             stale = stale.where(WalletHolding.token_id.notin_(token_ids))
-        await self._session.execute(stale)
+        await self.session.execute(stale)
         return len(rows)
 
     async def touch_holdings_fetched(self, wallet_id: int) -> None:
-        wallet = await self._session.get(Wallet, wallet_id)
+        wallet = await self.session.get(Wallet, wallet_id)
         if wallet is not None:
             wallet.holdings_fetched_at = datetime.now(UTC)
