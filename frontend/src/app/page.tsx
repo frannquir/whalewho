@@ -1,6 +1,7 @@
 import { HeadlineStats } from "@/components/overview/headline-stats";
 import { TrendingTable } from "@/components/trending/trending-table";
 import { AddressSearch } from "@/components/search/address-search";
+import { RecentlyViewed } from "@/components/nav/recently-viewed";
 
 export default function Home() {
   return (
@@ -16,6 +17,7 @@ export default function Home() {
           </p>
         </div>
         <AddressSearch className="max-w-2xl" />
+        <RecentlyViewed />
       </section>
 
       <section aria-label="Market overview">

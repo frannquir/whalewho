@@ -59,6 +59,20 @@ class Settings(BaseSettings):
     db_max_overflow: int = 5
     db_echo: bool = False
     db_required: bool = False
+    # How long a single connect attempt may take. asyncpg defaults to 60s;
+    # this is a cache, so waiting that long is never the right trade. This also
+    # caps what the breaker's half-open probe costs, since that probe is paid by
+    # whichever user request happens to trip it.
+    db_connect_timeout_seconds: float = 2.0
+    # How long the database circuit stays open after a failure. Re-attempting a
+    # dead Postgres costs seconds per request (dual-stack resolution plus
+    # pool_pre_ping), so the breaker is what keeps a DB outage cheap rather
+    # than merely survivable. See app/db/session.py.
+    #
+    # With these defaults a sustained outage costs one request up to 2s per
+    # minute, and every other request nothing; shortening the reset window
+    # buys faster recovery detection at the price of more of those stalls.
+    db_circuit_reset_seconds: float = 60.0
 
     # ── Credentials (all optional) ──────────────────────────────────────────
     helius_api_key: str | None = None

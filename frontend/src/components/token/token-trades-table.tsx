@@ -9,7 +9,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import { Skeleton } from "@/components/ui/skeleton";
+import { TableSkeleton } from "@/components/token/token-page-skeleton";
 import { SideBadge } from "@/components/data/side-badge";
 import { EmptyState, ErrorState } from "@/components/data/error-state";
 import { useTokenTrades } from "@/lib/query/hooks";
@@ -43,13 +43,7 @@ export function TokenTradesTable({ mint }: { mint: string }) {
   const trades = data?.pages.flatMap((p) => p.data.items) ?? [];
 
   if (isLoading) {
-    return (
-      <div className="space-y-2">
-        {Array.from({ length: 6 }).map((_, i) => (
-          <Skeleton key={i} className="h-10 w-full" />
-        ))}
-      </div>
-    );
+    return <TableSkeleton rows={6} cols={5} />;
   }
 
   if (trades.length === 0) {

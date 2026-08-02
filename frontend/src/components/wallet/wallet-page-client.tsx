@@ -19,7 +19,15 @@ import { ActivityHeatmap } from "@/components/wallet/activity-heatmap";
 import { BuySellDonut } from "@/components/wallet/buy-sell-donut";
 import { TopTokensBar } from "@/components/wallet/top-tokens-bar";
 import { WalletTradesTable } from "@/components/wallet/wallet-trades-table";
-import { WalletPageSkeleton } from "@/components/wallet/wallet-page-skeleton";
+import {
+  HeatmapSkeleton,
+  TreemapSkeleton,
+  WalletPageSkeleton,
+} from "@/components/wallet/wallet-page-skeleton";
+import { TableSkeleton } from "@/components/token/token-page-skeleton";
+import { Breadcrumbs } from "@/components/nav/breadcrumbs";
+import { useRecordRecentlyViewed } from "@/lib/hooks/use-recently-viewed";
+import { truncateAddress } from "@/lib/format";
 
 export function WalletPageClient({ address }: { address: string }) {
   const summary = useWalletSummary(address);
@@ -29,6 +37,11 @@ export function WalletPageClient({ address }: { address: string }) {
 
   const holdingsWithChange = useHoldingsWithChange(holdings.data?.data ?? []);
   const allTrades = useMemo(() => trades.data?.pages.flatMap((p) => p.data.items) ?? [], [trades.data]);
+
+  // Before the early returns — hook order has to stay stable across renders.
+  useRecordRecentlyViewed(
+    summary.data ? { kind: "wallet", address, label: truncateAddress(address, 4) } : null,
+  );
 
   if (summary.isLoading) return <WalletPageSkeleton />;
 
@@ -54,6 +67,9 @@ export function WalletPageClient({ address }: { address: string }) {
 
   return (
     <div className="flex flex-col gap-6">
+      <Breadcrumbs
+        trail={[{ label: "Trending", href: "/" }, { label: `Wallet ${truncateAddress(address, 4)}` }]}
+      />
       <WalletHeader envelope={summary.data} />
 
       <Card>
@@ -61,7 +77,12 @@ export function WalletPageClient({ address }: { address: string }) {
           <CardTitle className="text-base">Holdings</CardTitle>
         </CardHeader>
         <CardContent className="flex flex-col gap-4">
-          {holdings.isLoading && <Skeleton className="h-72 w-full" />}
+          {holdings.isLoading && (
+            <>
+              <TreemapSkeleton />
+              <TableSkeleton rows={5} cols={5} />
+            </>
+          )}
           {holdings.isError && (
             <ErrorState
               title="Couldn't load holdings"
@@ -83,7 +104,7 @@ export function WalletPageClient({ address }: { address: string }) {
           <CardTitle className="text-base">Trading activity (90 days)</CardTitle>
         </CardHeader>
         <CardContent>
-          {stats.isLoading && <Skeleton className="h-32 w-full" />}
+          {stats.isLoading && <HeatmapSkeleton />}
           {stats.isError && (
             <ErrorState
               title="Couldn't load activity stats"

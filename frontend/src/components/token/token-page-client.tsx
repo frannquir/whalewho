@@ -12,9 +12,12 @@ import { CandlestickChart } from "@/components/charts/candlestick-chart";
 import { IntervalToggle } from "@/components/token/interval-toggle";
 import { BuySellPressure } from "@/components/token/buy-sell-pressure";
 import { TokenTradesTable } from "@/components/token/token-trades-table";
-import { TokenPageSkeleton } from "@/components/token/token-page-skeleton";
+import { ChartSkeleton, TokenPageSkeleton } from "@/components/token/token-page-skeleton";
 import { Skeleton } from "@/components/ui/skeleton";
+import { Breadcrumbs } from "@/components/nav/breadcrumbs";
+import { useRecordRecentlyViewed } from "@/lib/hooks/use-recently-viewed";
 import { truncateAddress } from "@/lib/format";
+import { cn } from "@/lib/utils";
 import type { Interval } from "@/lib/api/types";
 
 const INTERVAL_LIMIT: Record<Interval, number> = {
@@ -35,6 +38,12 @@ export function TokenPageClient({ mint }: { mint: string }) {
   const allTrades = useMemo(
     () => trades.data?.pages.flatMap((p) => p.data.items) ?? [],
     [trades.data],
+  );
+
+  const token = overview.data?.data;
+  // Before the early returns — hook order has to stay stable across renders.
+  useRecordRecentlyViewed(
+    token ? { kind: "token", address: mint, label: token.symbol ?? truncateAddress(mint, 4) } : null,
   );
 
   if (overview.isLoading) return <TokenPageSkeleton />;
@@ -70,6 +79,12 @@ export function TokenPageClient({ mint }: { mint: string }) {
 
   return (
     <div className="flex flex-col gap-6">
+      <Breadcrumbs
+        trail={[
+          { label: "Trending", href: "/" },
+          { label: overview.data.data.symbol ?? truncateAddress(mint, 4) },
+        ]}
+      />
       <TokenHeader envelope={overview.data} />
       <TokenStatGrid token={overview.data.data} />
 
@@ -79,7 +94,7 @@ export function TokenPageClient({ mint }: { mint: string }) {
           <IntervalToggle value={interval} onChange={setInterval} />
         </CardHeader>
         <CardContent>
-          {candles.isLoading && <Skeleton className="h-96 w-full" />}
+          {candles.isLoading && <ChartSkeleton />}
           {candles.isError && (
             <ErrorState
               title="Couldn't load candle data"
@@ -93,7 +108,15 @@ export function TokenPageClient({ mint }: { mint: string }) {
             </p>
           )}
           {candles.data && candles.data.data.length > 0 && (
-            <CandlestickChart candles={candles.data.data} interval={interval} />
+            <div
+              className={cn(
+                "transition-opacity duration-200",
+                candles.isFetching && "opacity-60",
+              )}
+              aria-busy={candles.isFetching}
+            >
+              <CandlestickChart candles={candles.data.data} interval={interval} />
+            </div>
           )}
         </CardContent>
       </Card>
@@ -103,7 +126,14 @@ export function TokenPageClient({ mint }: { mint: string }) {
           <CardTitle className="text-base">Buy vs. sell pressure</CardTitle>
         </CardHeader>
         <CardContent>
-          {trades.isLoading ? <Skeleton className="h-64 w-full" /> : <BuySellPressure trades={allTrades} />}
+          {trades.isLoading ? (
+            <div>
+              <Skeleton className="mb-3 h-2.5 w-full rounded-full" />
+              <Skeleton className="h-56 w-full" />
+            </div>
+          ) : (
+            <BuySellPressure trades={allTrades} />
+          )}
         </CardContent>
       </Card>
 

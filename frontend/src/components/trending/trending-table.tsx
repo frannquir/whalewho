@@ -127,8 +127,29 @@ export function TrendingTable({ limit = 20 }: { limit?: number }) {
             {isLoading &&
               Array.from({ length: 10 }).map((_, i) => (
                 <TableRow key={i}>
-                  <TableCell colSpan={6}>
-                    <Skeleton className="h-9 w-full" />
+                  <TableCell>
+                    <div className="flex items-center gap-2.5">
+                      <Skeleton className="size-6 shrink-0 rounded-full" />
+                      <div className="space-y-1">
+                        <Skeleton className="h-3.5 w-16" />
+                        <Skeleton className="h-2.5 w-24" />
+                      </div>
+                    </div>
+                  </TableCell>
+                  <TableCell>
+                    <Skeleton className="ml-auto h-4 w-20" />
+                  </TableCell>
+                  <TableCell>
+                    <Skeleton className="ml-auto h-4 w-16" />
+                  </TableCell>
+                  <TableCell>
+                    <Skeleton className="ml-auto h-4 w-16" />
+                  </TableCell>
+                  <TableCell>
+                    <Skeleton className="ml-auto h-4 w-16" />
+                  </TableCell>
+                  <TableCell>
+                    <Skeleton className="ml-auto h-8 w-24" />
                   </TableCell>
                 </TableRow>
               ))}
