@@ -1,0 +1,4 @@
+# Force LF regardless of core.autocrlf: a CRLF shebang line breaks
+# /bin/sh inside the Linux container the moment this file is checked out
+# on Windows and copied into the image as-is.
+*.sh text eol=lf

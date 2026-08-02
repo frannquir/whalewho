@@ -1,0 +1,19 @@
+# The dev virtualenv — the builder stage makes its own.
+.venv/
+
+# Bytecode and tool caches — nothing here is a build input.
+__pycache__/
+**/__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.hypothesis/
+
+.git/
+.claude/
+*.md
+
+# Not needed at runtime: exercised by the host venv, not the image.
+tests/
+scripts/

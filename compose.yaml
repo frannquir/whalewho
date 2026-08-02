@@ -1,0 +1,45 @@
+# Root-level so a future frontend/ service can be added alongside api/postgres
+# without relocating anything backend-specific.
+services:
+  postgres:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: solana
+      POSTGRES_PASSWORD: solana
+      POSTGRES_DB: solana_analytics
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U solana -d solana_analytics"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  api:
+    build:
+      context: ./backend
+    environment:
+      # Real database path, not fixtures — this compose stack exists to
+      # exercise it. DexScreener still needs no key, so trending/overview stay
+      # live; Birdeye/Helius-only capabilities fall back to fixtures with no
+      # keys set, same as a bare `uvicorn` run.
+      DEMO_MODE: "false"
+      DATABASE_URL: postgresql+asyncpg://solana:solana@postgres:5432/solana_analytics
+      # Postgres is guaranteed healthy before this container starts (see
+      # depends_on below), so a migration failure here is a real problem,
+      # not a normal degraded-cache case — fail loudly instead of limping on.
+      DB_REQUIRED: "true"
+      LOG_LEVEL: INFO
+    ports:
+      - "8000:8000"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    volumes:
+      # Live source for reload; /opt/venv (the installed dependencies) is
+      # baked into the image and lives outside this mount, so it survives.
+      - ./backend:/app
+    command: ["--reload"]
+
+volumes:
+  postgres_data:
