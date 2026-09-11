@@ -1,7 +1,7 @@
 [project]
-name = "solana-analytics-api"
+name = "whalewho-api"
 version = "0.1.0"
-description = "Solana analytics backend — multi-provider market data with graceful degradation."
+description = "WhaleWho backend — multi-provider Solana market data with graceful degradation."
 requires-python = ">=3.12"
 dependencies = [
     "fastapi>=0.115",

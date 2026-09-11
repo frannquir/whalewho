@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ArrowDown, ArrowUp, ArrowUpDown } from "lucide-react";
 import {
@@ -155,19 +156,25 @@ export function TrendingTable({ limit = 20 }: { limit?: number }) {
               ))}
             {!isLoading &&
               rows.map((token: TokenSummary) => (
+                // The row is clickable for convenience, but the anchor below is
+                // what makes this navigation real: cmd/middle-click, "open in
+                // new tab", a URL in the status bar, and crawlability all come
+                // from the href, not from router.push. The row deliberately
+                // carries no role or tabIndex — a `link` role on a `tr` breaks
+                // the ARIA table pattern, and keyboard users reach the anchor.
                 <TableRow
                   key={token.mint}
-                  tabIndex={0}
-                  role="link"
-                  aria-label={`Open ${token.symbol ?? token.mint}`}
-                  className="cursor-pointer focus-visible:bg-muted/50 focus-visible:outline-none"
+                  className="cursor-pointer"
                   onClick={() => router.push(`/token/${token.mint}`)}
-                  onKeyDown={(e) => {
-                    if (e.key === "Enter") router.push(`/token/${token.mint}`);
-                  }}
                 >
                   <TableCell>
-                    <TokenIdentity logoUri={token.logo_uri} symbol={token.symbol} name={token.name} />
+                    <Link
+                      href={`/token/${token.mint}`}
+                      onClick={(e) => e.stopPropagation()}
+                      className="inline-flex rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                    >
+                      <TokenIdentity logoUri={token.logo_uri} symbol={token.symbol} name={token.name} />
+                    </Link>
                   </TableCell>
                   <TableCell className="text-right tabular-nums">{formatUsd(token.price_usd)}</TableCell>
                   <TableCell className="text-right">

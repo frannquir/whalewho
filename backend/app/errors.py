@@ -28,7 +28,7 @@ logger = get_logger(__name__)
 CONTENT_TYPE = "application/problem+json"
 
 # Stable, documentable type URIs. Clients should branch on these, not on prose.
-PROBLEM_BASE = "https://api.solana-analytics.dev/problems"
+PROBLEM_BASE = "https://whalewho.dev/problems"
 
 TYPE_VALIDATION = f"{PROBLEM_BASE}/validation-error"
 TYPE_NOT_FOUND = f"{PROBLEM_BASE}/not-found"

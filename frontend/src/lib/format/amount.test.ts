@@ -1,5 +1,12 @@
 import { describe, expect, it } from "vitest";
-import { formatAmount, formatRawAmount, formatUsd, formatCompact, formatPercent } from "./amount";
+import {
+  formatAmount,
+  formatRawAmount,
+  formatUsd,
+  formatCompact,
+  formatCount,
+  formatPercent,
+} from "./amount";
 
 describe("formatUsd", () => {
   it("renders null/undefined as an em dash", () => {
@@ -49,6 +56,28 @@ describe("formatAmount", () => {
   it("never loses precision on a raw base-unit amount beyond 2^53", () => {
     // 12,345,678,901,234,567 raw units at 9 decimals — well past Number.MAX_SAFE_INTEGER.
     expect(formatRawAmount("12345678901234567", 9)).toBe("12,345,678.901235");
+  });
+});
+
+describe("formatCount", () => {
+  it("renders zero as '0', not formatCompact's '0.00'", () => {
+    // The bug this function exists to prevent: "0.00 trades indexed".
+    expect(formatCount(0)).toBe("0");
+    expect(formatCompact(0)).toBe("0.00");
+  });
+
+  it("groups thousands and never abbreviates", () => {
+    expect(formatCount(20)).toBe("20");
+    expect(formatCount(12405882)).toBe("12,405,882");
+  });
+
+  it("truncates rather than rounding a fractional count", () => {
+    expect(formatCount("19.99")).toBe("19");
+  });
+
+  it("returns an em dash for missing values", () => {
+    expect(formatCount(null)).toBe("—");
+    expect(formatCount(undefined)).toBe("—");
   });
 });
 

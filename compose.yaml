@@ -1,16 +1,18 @@
-# Root-level so a future frontend/ service can be added alongside api/postgres
-# without relocating anything backend-specific.
+# Postgres + API only. The frontend is deliberately not here: it talks to this
+# API over plain HTTP with no shared state, so `npm run dev` against a compose
+# API is the same wiring as production (Vercel → Cloud Run) with none of the
+# container rebuild cost on every edit.
 services:
   postgres:
     image: postgres:16
     environment:
-      POSTGRES_USER: solana
-      POSTGRES_PASSWORD: solana
-      POSTGRES_DB: solana_analytics
+      POSTGRES_USER: whalewho
+      POSTGRES_PASSWORD: whalewho
+      POSTGRES_DB: whalewho
     volumes:
       - postgres_data:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U solana -d solana_analytics"]
+      test: ["CMD-SHELL", "pg_isready -U whalewho -d whalewho"]
       interval: 5s
       timeout: 5s
       retries: 10
@@ -24,7 +26,7 @@ services:
       # live; Birdeye/Helius-only capabilities fall back to fixtures with no
       # keys set, same as a bare `uvicorn` run.
       DEMO_MODE: "false"
-      DATABASE_URL: postgresql+asyncpg://solana:solana@postgres:5432/solana_analytics
+      DATABASE_URL: postgresql+asyncpg://whalewho:whalewho@postgres:5432/whalewho
       # Postgres is guaranteed healthy before this container starts (see
       # depends_on below), so a migration failure here is a real problem,
       # not a normal degraded-cache case — fail loudly instead of limping on.

@@ -1,4 +1,4 @@
-# Solana Analytics
+# WhaleWho
 
 Multi-provider Solana market and wallet analytics: trending tokens, token overview and
 candles, wallet holdings and trade history. The part I actually care about is the

@@ -7,7 +7,7 @@ import { ErrorState } from "@/components/data/error-state";
 import { FreshnessBadge } from "@/components/data/freshness-badge";
 import { UpdatedAgo } from "@/components/data/updated-ago";
 import { useStatsOverview } from "@/lib/query/hooks";
-import { formatUsd, formatCompact } from "@/lib/format";
+import { formatUsd, formatCount } from "@/lib/format";
 
 export function HeadlineStats() {
   const { data, isLoading, isError, error, refetch } = useStatsOverview();
@@ -43,7 +43,7 @@ export function HeadlineStats() {
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         <StatTile
           label="Tracked tokens"
-          value={s.tracked_tokens.toLocaleString()}
+          value={formatCount(s.tracked_tokens)}
           icon={Coins}
         />
         <StatTile
@@ -64,7 +64,7 @@ export function HeadlineStats() {
       </div>
       {s.trending_sample_size > 0 && (
         <p className="mt-2 text-xs text-muted-foreground">
-          Market aggregates computed over the top {s.trending_sample_size} trending tokens · {formatCompact(s.trades_indexed)} trades indexed
+          Market aggregates computed over the top {s.trending_sample_size} trending tokens · {formatCount(s.trades_indexed)} trades indexed
         </p>
       )}
     </div>

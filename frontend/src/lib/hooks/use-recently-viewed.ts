@@ -9,10 +9,10 @@ export interface RecentEntry {
   at: number;
 }
 
-const STORAGE_KEY = "solana-analytics:recent";
+const STORAGE_KEY = "whalewho:recent";
 const MAX_ENTRIES = 6;
 /** Fires when this tab writes, since the `storage` event only reaches *other* tabs. */
-const CHANGE_EVENT = "solana-analytics:recent-change";
+const CHANGE_EVENT = "whalewho:recent-change";
 
 function read(): RecentEntry[] {
   if (typeof window === "undefined") return [];

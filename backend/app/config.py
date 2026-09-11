@@ -38,7 +38,7 @@ class Settings(BaseSettings):
     )
 
     # ── Core ────────────────────────────────────────────────────────────────
-    app_name: str = "Solana Analytics API"
+    app_name: str = "WhaleWho API"
     environment: str = "local"
     log_level: str = "INFO"
     log_json: bool = False
@@ -54,7 +54,7 @@ class Settings(BaseSettings):
     # ── Database ────────────────────────────────────────────────────────────
     # Postgres is a *cache* here, not a system of record. If it is unreachable
     # the API still serves live/fixture data — see app/db/session.py.
-    database_url: str = "postgresql+asyncpg://solana:solana@localhost:5432/solana_analytics"
+    database_url: str = "postgresql+asyncpg://whalewho:whalewho@localhost:5432/whalewho"
     db_pool_size: int = 5
     db_max_overflow: int = 5
     db_echo: bool = False

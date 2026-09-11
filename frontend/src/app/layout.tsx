@@ -15,7 +15,7 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Solana Analytics",
+  title: "WhaleWho",
   description: "Multi-provider Solana market and wallet analytics.",
 };
 

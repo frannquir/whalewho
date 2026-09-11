@@ -4,7 +4,7 @@ import { ProvidersPanel } from "@/components/architecture/providers-panel";
 import { Tradeoffs } from "@/components/architecture/tradeoffs";
 
 export const metadata = {
-  title: "Architecture — Solana Analytics",
+  title: "Architecture — WhaleWho",
   description: "System design, provider fallthrough chain, and live provider health.",
 };
 

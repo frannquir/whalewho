@@ -19,11 +19,11 @@ export async function generateMetadata({ params }: { params: Promise<Params> }):
     const { data: token } = await getTokenCached(mint);
     const name = token.symbol ?? token.name ?? `${mint.slice(0, 4)}…${mint.slice(-4)}`;
     return {
-      title: `${name} — Solana Analytics`,
+      title: `${name} — WhaleWho`,
       description: `Live price, chart, and trade activity for ${name} on Solana.`,
     };
   } catch {
-    return { title: "Token — Solana Analytics" };
+    return { title: "Token — WhaleWho" };
   }
 }
 

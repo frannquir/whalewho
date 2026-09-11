@@ -18,7 +18,10 @@ export function Providers({ children }: { children: React.ReactNode }) {
           {children}
           <Toaster />
         </TooltipProvider>
-        <ReactQueryDevtools initialIsOpen={false} />
+        {/* Dev only. `process.env.NODE_ENV` is inlined at build time, so the
+            production bundle drops the import entirely rather than shipping
+            the devtools panel to visitors. */}
+        {process.env.NODE_ENV !== "production" && <ReactQueryDevtools initialIsOpen={false} />}
       </QueryClientProvider>
     </ThemeProvider>
   );

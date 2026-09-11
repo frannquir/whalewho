@@ -22,7 +22,7 @@ export function SiteHeader() {
           className="flex items-center gap-2 rounded-md font-semibold tracking-tight focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
         >
           <ActivitySquare className="size-5 text-[var(--series-1)]" aria-hidden="true" />
-          <span>Solana Analytics</span>
+          <span>WhaleWho</span>
         </Link>
         <nav className="flex items-center gap-1 text-sm">
           {NAV.map((item) => {

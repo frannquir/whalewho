@@ -18,7 +18,7 @@ export async function generateMetadata({ params }: { params: Promise<Params> }):
   const { address } = await params;
   const short = truncateAddress(address, 4);
   return {
-    title: `Wallet ${short} — Solana Analytics`,
+    title: `Wallet ${short} — WhaleWho`,
     description: `Portfolio holdings and trading activity for ${short} on Solana.`,
   };
 }

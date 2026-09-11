@@ -10,8 +10,10 @@ makes the second and subsequent failures free.
 from __future__ import annotations
 
 from datetime import UTC, datetime, timedelta
+from typing import cast
 
 import pytest
+from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.db.session import DatabaseState, describe_exception, guarded
 
@@ -65,6 +67,17 @@ class _FakeSession:
         self.rollbacks += 1
 
 
+def _as_session(fake: _FakeSession) -> AsyncSession:
+    """Type the structural double as the nominal one `guarded` declares.
+
+    `guarded` only ever calls `.rollback()`, so the fake is a complete stand-in
+    in every way that matters — but its signature asks for an `AsyncSession`.
+    Narrowing here keeps the lie in one documented place, and keeps the concrete
+    fake in hand so tests can still assert on `.rollbacks`.
+    """
+    return cast(AsyncSession, fake)
+
+
 @pytest.mark.asyncio
 async def test_guarded_skips_the_work_while_the_circuit_is_open(monkeypatch) -> None:
     """The whole point: with the circuit open the DB is never touched."""
@@ -80,7 +93,7 @@ async def test_guarded_skips_the_work_while_the_circuit_is_open(monkeypatch) -> 
         called = True
         return "from-db"
 
-    result = await guarded(_FakeSession(), "test.read", work, default="fallback")
+    result = await guarded(_as_session(_FakeSession()), "test.read", work, default="fallback")
 
     assert called is False, "work() ran despite the circuit being open"
     assert result == "fallback"
@@ -95,7 +108,10 @@ async def test_guarded_runs_the_work_when_healthy(monkeypatch) -> None:
     async def work() -> str:
         return "from-db"
 
-    assert await guarded(_FakeSession(), "test.read", work, default="fallback") == "from-db"
+    assert (
+        await guarded(_as_session(_FakeSession()), "test.read", work, default="fallback")
+        == "from-db"
+    )
 
 
 @pytest.mark.asyncio
@@ -109,7 +125,7 @@ async def test_a_failure_opens_the_circuit_and_rolls_back(monkeypatch) -> None:
     async def work() -> str:
         raise ConnectionRefusedError("refused")
 
-    result = await guarded(fake_session, "test.read", work, default="fallback")
+    result = await guarded(_as_session(fake_session), "test.read", work, default="fallback")
 
     assert result == "fallback"
     assert state.available is False

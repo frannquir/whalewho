@@ -785,7 +785,7 @@ export interface components {
          *       "request_id": "9f2c1ab34de5f607",
          *       "status": 422,
          *       "title": "Request validation failed",
-         *       "type": "https://api.solana-analytics.dev/problems/validation-error"
+         *       "type": "https://whalewho.dev/problems/validation-error"
          *     }
          */
         ProblemDetail: {

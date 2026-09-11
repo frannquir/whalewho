@@ -70,6 +70,18 @@ export function formatUsd(value: Numeric | null | undefined, opts: { compact?: b
   return `${sign}$${groupThousands(d.abs().toFixed(decimals))}`;
 }
 
+/**
+ * Formats a discrete count as a grouped integer.
+ *
+ * Counts are not magnitudes: `formatCompact` renders 0 as "0.00", which on a
+ * label like "0.00 trades indexed" reads as a bug because it is one. Anything
+ * countable — tokens tracked, trades indexed — belongs here instead.
+ */
+export function formatCount(value: Numeric | null | undefined): string {
+  if (value === null || value === undefined) return "—";
+  return groupThousands(toDecimal(value).trunc().toFixed(0));
+}
+
 const COMPACT_UNITS: { value: number; suffix: string }[] = [
   { value: 1e12, suffix: "T" },
   { value: 1e9, suffix: "B" },
